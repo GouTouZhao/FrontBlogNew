@@ -29,6 +29,13 @@ const apps = computed(() => {
       icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'
     },
     {
+      id: 'king-random',
+      path: '/apps/king-random',
+      name: '峡谷五层楼',
+      description: '红蓝双方五层楼全随机，楼层、分路和英雄一次安排明白。',
+      icon: 'M12 3 3 8l9 5 9-5-9-5zm-9 9 9 5 9-5M3 16l9 5 9-5'
+    },
+    {
       id: 'wechat-tool',
       path: '/apps/wechat-tool',
       name: '微信对话生成器',

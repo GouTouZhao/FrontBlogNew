@@ -71,6 +71,11 @@ const router = createRouter({
       component: () => import('../views/GroupAccountingView.vue')
     },
     {
+      path: '/apps/king-random',
+      name: 'king-random',
+      component: () => import('../views/KingRandomView.vue')
+    },
+    {
       path: '/apps/wechat-tool',
       name: 'wechat-tool',
       component: () => import('../views/WechatToolView.vue')

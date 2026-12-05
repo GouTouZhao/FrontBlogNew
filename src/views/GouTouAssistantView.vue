@@ -240,15 +240,22 @@ const handleIncomingMessage = (data) => {
   }
 
   const convId = Number(msgObj.conversation_id || 0);
-  // 解析 metadata
-  let meta = null;
-  if (typeof msgObj.metadata === 'string' && msgObj.metadata) {
+  const parseMetaSafe = (rawMeta) => {
+  if (!rawMeta) return null;
+  if (typeof rawMeta === 'object') return rawMeta;
+  if (typeof rawMeta === 'string') {
     try {
-      meta = JSON.parse(msgObj.metadata);
-    } catch (e) {}
-  } else if (typeof msgObj.metadata === 'object') {
-    meta = msgObj.metadata;
+      const fixed = rawMeta.replace(/"([a-zA-Z0-9_]*id)":\s*(\d{15,20})/gi, '"$1":"$2"');
+      return JSON.parse(fixed);
+    } catch (e) {
+      return null;
+    }
   }
+  return null;
+};
+
+// 解析 metadata
+  let meta = parseMetaSafe(msgObj.metadata);
 
   const incomingItem = {
     message_id: msgObj.message_id || Date.now(),
@@ -347,18 +354,10 @@ const loadHistoryMessages = async (convId) => {
     if (res.data && (res.data.errCode === 0 || res.data.code === 0)) {
       const rawList = res.data.data?.messages || [];
       hasMoreMessages.value = res.data.data?.has_more || false;
-      messages.value = rawList.map(m => {
-        let meta = null;
-        if (typeof m.metadata === 'string' && m.metadata) {
-          try { meta = JSON.parse(m.metadata); } catch (e) {}
-        } else if (typeof m.metadata === 'object') {
-          meta = m.metadata;
-        }
-        return {
-          ...m,
-          metadata: meta
-        };
-      });
+      messages.value = rawList.map(m => ({
+        ...m,
+        metadata: parseMetaSafe(m.metadata)
+      }));
       scrollToBottom();
     }
   } catch (e) {
@@ -388,18 +387,10 @@ const loadMoreHistoryMessages = async () => {
     if (res.data && (res.data.errCode === 0 || res.data.code === 0)) {
       const rawList = res.data.data?.messages || [];
       hasMoreMessages.value = res.data.data?.has_more || false;
-      const formatted = rawList.map(m => {
-        let meta = null;
-        if (typeof m.metadata === 'string' && m.metadata) {
-          try { meta = JSON.parse(m.metadata); } catch (e) {}
-        } else if (typeof m.metadata === 'object') {
-          meta = m.metadata;
-        }
-        return {
-          ...m,
-          metadata: meta
-        };
-      });
+      const formatted = rawList.map(m => ({
+        ...m,
+        metadata: parseMetaSafe(m.metadata)
+      }));
       messages.value = [...formatted, ...messages.value];
       await nextTick();
       if (container) {
